@@ -890,7 +890,11 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
       </div>
 
       <div id="modal-pago-fallback" style="display:none;">
-        <p style="font-size:14px; color:#2d2129; margin:0;">Se abrió una ventana nueva para pagar con tarjeta. Si tu banco la rechaza, escríbenos por WhatsApp y te ayudamos:</p>
+        <p style="font-size:14px; color:#2d2129; margin:0;">Se abrió una ventana nueva para pagar con tarjeta.</p>
+        <p style="font-size:14px; color:#2d2129; margin:12px 0 0;"><strong>¿Tu banco rechazó el pago?</strong> Paga en dólares con PayPal. Puedes usar tu tarjeta sin crear cuenta.</p>
+        <button type="button" id="modal-pago-paypal" style="display:block; width:100%; margin-top:12px; padding:12px; border:none; border-radius:10px; background:#ffc439; color:#2d2129; font-weight:800; font-size:15px; cursor:pointer;">Pagar con PayPal</button>
+        <p id="modal-pago-paypal-error" style="display:none; color:#c1694a; font-size:12.5px; margin:8px 0 0;">No pudimos abrir PayPal. Escríbenos por WhatsApp y te ayudamos.</p>
+        <p style="font-size:12.5px; color:#7a6a72; margin:14px 0 0; text-align:center;">¿Prefieres ayuda? Escríbenos:</p>
         <a href="https://wa.me/573003866079?text=Hola%20Adriana%2C%20mi%20banco%20rechaz%C3%B3%20el%20pago%2C%20%C2%BFme%20ayudas%3F" target="_blank" rel="noopener" style="display:block; text-align:center; width:100%; box-sizing:border-box; margin-top:14px; padding:12px; border:1px solid #481e63; border-radius:10px; background:#fff; color:#481e63; font-weight:700; font-size:15px; text-decoration:none;">Escribir por WhatsApp</a>
       </div>
     </div>
@@ -990,6 +994,32 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           .finally(function () {
             form.style.display = 'none';
             fallback.style.display = 'block';
+          });
+      });
+
+      // Respaldo: si Bold rechaza la tarjeta, PayPal cobra en dólares en la
+      // cuenta de Adriana (panel-terapeutas /api/public/paypal-link, 6-dic-2026).
+      // Mismo truco de la pestaña abierta en el clic para que el celular no la bloquee.
+      var ENDPOINT_PAYPAL = 'https://panel-terapeutas.vercel.app/api/public/paypal-link';
+      var btnPaypal = document.getElementById('modal-pago-paypal');
+      var errorPaypal = document.getElementById('modal-pago-paypal-error');
+      btnPaypal.addEventListener('click', function () {
+        errorPaypal.style.display = 'none';
+        btnPaypal.disabled = true;
+        btnPaypal.textContent = 'Abriendo PayPal…';
+        var pestana = window.open('', '_blank');
+        pedirLink(ENDPOINT_PAYPAL, { producto: productoActual, nombre: inputNombre.value.trim(), telefono: inputTelefono.value.trim() })
+          .then(function (data) {
+            if (!data || !data.url) throw new Error('sin url');
+            if (pestana) { pestana.location = data.url; } else { window.location.href = data.url; }
+          })
+          .catch(function () {
+            if (pestana) { pestana.close(); }
+            errorPaypal.style.display = 'block';
+          })
+          .finally(function () {
+            btnPaypal.disabled = false;
+            btnPaypal.textContent = 'Pagar con PayPal';
           });
       });
     })();
