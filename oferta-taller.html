@@ -101,6 +101,13 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
     text-decoration: none; box-shadow: 0 10px 20px -8px rgba(156,79,54,0.5);
     transition: transform 0.2s;
   }
+  .btn-paypal-card {
+    display: flex; align-items: center; justify-content: center; width: 100%; box-sizing: border-box;
+    margin-top: 10px; background: #ffc439; color: #2d2129; font-weight: 800; font-size: 14.5px;
+    padding: 13px 20px; border-radius: 999px; text-decoration: none; cursor: pointer; transition: transform 0.2s;
+  }
+  .btn-paypal-card:hover { transform: translateY(-2px); }
+  .btn-paypal-nota { font-size: 12px; color: #7a6a72; text-align: center; margin: 6px 0 0; }
   .btn-pkg:hover { transform: translateY(-2px); }
   .incluye { text-align: left; margin: 22px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--text); }
   .incluye li { display: flex; gap: 8px; margin-bottom: 8px; }
@@ -140,6 +147,8 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           </div>
           <p class="precio-nota">Válido 48 horas — solo por haber asistido hoy</p>
           <a class="btn-pkg" href="https://wa.me/573003866079?text=Hola%2C%20asist%C3%AD%20al%20taller%20y%20quiero%20tomar%20el%20paquete%20de%203%20sesiones%20con%20el%20precio%20exclusivo%2C%20por%20favor" data-producto-bold="adriana_paquete_x3_taller" data-producto-label="Paquete de 3 sesiones (exclusivo taller) — $153 USD" target="_blank" rel="noopener">Quiero mi paquete exclusivo</a>
+          <a class="btn-paypal-card" href="#" data-producto-bold="adriana_paquete_x3_taller" data-producto-label="Paquete de 3 sesiones (exclusivo taller) — $153 USD" data-modo="paypal">Pagar con PayPal</a>
+          <p class="btn-paypal-nota">En dólares, con tu tarjeta o tu cuenta PayPal.</p>
           <ul class="incluye">
             <li>3 sesiones individuales con Adriana</li>
             <li>Proceso continuo, no solo una sesión suelta</li>
@@ -230,9 +239,23 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           productoActual = btn.getAttribute('data-producto-bold');
           hrefRespaldo = btn.getAttribute('href');
           itemResumen.textContent = btn.getAttribute('data-producto-label') || '';
+          ponerModo(btn.getAttribute('data-modo') === 'paypal');
           modal.style.display = 'flex';
         });
       });
+
+      // Botón «Pagar con PayPal» de la tarjeta de precio (6-dic-2026): la ventanita
+      // pide nombre y WhatsApp y solo muestra PayPal, en amarillo.
+      var ESTILO_DIRECTO = btnPaypalDirectoEl().getAttribute('style');
+      var TEXTO_DIRECTO = '¿Pagas desde fuera de Colombia? Usa PayPal';
+      function btnPaypalDirectoEl() { return document.getElementById('modal-pago-paypal-directo'); }
+      function ponerModo(paypal) {
+        var b = btnPaypalDirectoEl();
+        btnContinuar.style.display = paypal ? 'none' : '';
+        b.setAttribute('style', paypal ? 'display:block; width:100%; margin-top:16px; padding:12px; border:none; border-radius:10px; background:#ffc439; color:#2d2129; font-weight:800; font-size:15px; font-family:inherit; cursor:pointer;' : ESTILO_DIRECTO);
+        TEXTO_DIRECTO = paypal ? 'Continuar a PayPal' : '¿Pagas desde fuera de Colombia? Usa PayPal';
+        b.textContent = TEXTO_DIRECTO;
+      }
 
       btnCerrar.addEventListener('click', cerrarModal);
       modal.addEventListener('click', function (ev) { if (ev.target === modal) cerrarModal(); });
@@ -300,7 +323,7 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           })
           .finally(function () {
             btnPaypalDirecto.disabled = false;
-            btnPaypalDirecto.textContent = '¿Pagas desde fuera de Colombia? Usa PayPal';
+            btnPaypalDirecto.textContent = TEXTO_DIRECTO;
           });
       });
 

@@ -501,6 +501,13 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
     text-decoration: none; box-shadow: 0 10px 20px -8px rgba(156,79,54,0.5);
     transition: transform 0.2s;
   }
+  .btn-paypal-card {
+    display: flex; align-items: center; justify-content: center; width: 100%; box-sizing: border-box;
+    margin-top: 10px; background: #ffc439; color: #2d2129; font-weight: 800; font-size: 14.5px;
+    padding: 13px 20px; border-radius: 999px; text-decoration: none; cursor: pointer; transition: transform 0.2s;
+  }
+  .btn-paypal-card:hover { transform: translateY(-2px); }
+  .btn-paypal-nota { font-size: 12px; color: #7a6a72; text-align: center; margin: 6px 0 0; }
   .btn-pkg:hover { transform: translateY(-2px); }
   .btn-pkg-outline {
     display: inline-flex; align-items: center; gap: 8px; width: 100%; justify-content: center;
@@ -781,6 +788,8 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           <p class="desc">Tu boda holística, con Adriana acompañando cada momento del ritual.</p>
           <p style="font-family:'Fraunces',serif; font-size:22px; color:var(--ciruela-deep); margin:10px 0;">$280 USD</p>
           <a class="btn-pkg" href="https://wa.me/573003866079?text=Hola%2C%20quisiera%20agendar%20la%20Uni%C3%B3n%20de%20Almas%20(boda%20hol%C3%ADstica)%20con%20Adriana%20Vargas%20G%2C%20por%20favor" data-producto-bold="adriana_union_almas" data-producto-label="Unión de Almas — $280 USD" target="_blank" rel="noopener">Agendar y pagar</a>
+          <a class="btn-paypal-card" href="#" data-producto-bold="adriana_union_almas" data-producto-label="Unión de Almas — $280 USD" data-modo="paypal">Pagar con PayPal</a>
+          <p class="btn-paypal-nota">En dólares, con tu tarjeta o tu cuenta PayPal.</p>
           <a href="https://wa.me/573003866079?text=Hola%2C%20quisiera%20saber%20m%C3%A1s%20sobre%20la%20Uni%C3%B3n%20de%20Almas%20(boda%20hol%C3%ADstica)%20con%20Adriana%20Vargas%20G%2C%20por%20favor" target="_blank" rel="noopener" style="display:block; margin-top:10px; font-size:13.5px; color:var(--text-faint); text-decoration:underline;">Prefiero preguntar antes por WhatsApp</a>
         </div>
       </div>
@@ -798,6 +807,8 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           <p class="desc">Un primer encuentro online, en español y por videollamada, para nombrar lo que sientes y empezar tu proceso.</p>
           <p style="font-family:'Fraunces',serif; font-size:22px; color:var(--ciruela-deep); margin:10px 0;">$61 USD</p>
           <a class="btn-pkg" href="https://wa.me/573003866079?text=Hola%2C%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Deseo%20una%20sesi%C3%B3n%20con%20la%20sex%C3%B3loga%20y%20terapeuta%20hol%C3%ADstica%20Adriana%20Vargas%20G%2C%20por%20favor" data-producto-bold="adriana_individual" data-producto-label="Sesión individual — $61 USD" target="_blank" rel="noopener">Agendar y pagar</a>
+          <a class="btn-paypal-card" href="#" data-producto-bold="adriana_individual" data-producto-label="Sesión individual — $61 USD" data-modo="paypal">Pagar con PayPal</a>
+          <p class="btn-paypal-nota">En dólares, con tu tarjeta o tu cuenta PayPal.</p>
         </div>
         <div class="pkg-card destacado">
           <span class="badge">Más recomendado</span>
@@ -805,6 +816,8 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           <p class="desc">Un proceso de 3 sesiones online: entendemos lo que te pasa, soltamos culpas y creencias, y trabajamos tu reconexión con el placer.</p>
           <p style="font-family:'Fraunces',serif; font-size:22px; color:var(--ciruela-deep); margin:10px 0;">$183 USD</p>
           <a class="btn-pkg" href="https://wa.me/573003866079?text=Hola%2C%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Deseo%20un%20paquete%20de%203%20sesiones%20con%20la%20sex%C3%B3loga%20y%20terapeuta%20hol%C3%ADstica%20Adriana%20Vargas%20G%2C%20por%20favor" data-producto-bold="adriana_paquete_x3" data-producto-label="Paquete de 3 sesiones — $183 USD" target="_blank" rel="noopener">Agendar y pagar</a>
+          <a class="btn-paypal-card" href="#" data-producto-bold="adriana_paquete_x3" data-producto-label="Paquete de 3 sesiones — $183 USD" data-modo="paypal">Pagar con PayPal</a>
+          <p class="btn-paypal-nota">En dólares, con tu tarjeta o tu cuenta PayPal.</p>
         </div>
       </div>
     </div>
@@ -955,9 +968,23 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           productoActual = btn.getAttribute('data-producto-bold');
           hrefRespaldo = btn.getAttribute('href');
           itemResumen.textContent = btn.getAttribute('data-producto-label') || '';
+          ponerModo(btn.getAttribute('data-modo') === 'paypal');
           modal.style.display = 'flex';
         });
       });
+
+      // Botón «Pagar con PayPal» de la tarjeta de precio (6-dic-2026): la ventanita
+      // pide nombre y WhatsApp y solo muestra PayPal, en amarillo.
+      var ESTILO_DIRECTO = btnPaypalDirectoEl().getAttribute('style');
+      var TEXTO_DIRECTO = '¿Pagas desde fuera de Colombia? Usa PayPal';
+      function btnPaypalDirectoEl() { return document.getElementById('modal-pago-paypal-directo'); }
+      function ponerModo(paypal) {
+        var b = btnPaypalDirectoEl();
+        btnContinuar.style.display = paypal ? 'none' : '';
+        b.setAttribute('style', paypal ? 'display:block; width:100%; margin-top:16px; padding:12px; border:none; border-radius:10px; background:#ffc439; color:#2d2129; font-weight:800; font-size:15px; font-family:inherit; cursor:pointer;' : ESTILO_DIRECTO);
+        TEXTO_DIRECTO = paypal ? 'Continuar a PayPal' : '¿Pagas desde fuera de Colombia? Usa PayPal';
+        b.textContent = TEXTO_DIRECTO;
+      }
 
       btnCerrar.addEventListener('click', cerrarModal);
       modal.addEventListener('click', function (ev) { if (ev.target === modal) cerrarModal(); });
@@ -1033,7 +1060,7 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           })
           .finally(function () {
             btnPaypalDirecto.disabled = false;
-            btnPaypalDirecto.textContent = '¿Pagas desde fuera de Colombia? Usa PayPal';
+            btnPaypalDirecto.textContent = TEXTO_DIRECTO;
           });
       });
 
