@@ -886,12 +886,13 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
         <input id="modal-pago-telefono" type="tel" placeholder="+57 300 1234567" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #ecdfd8; border-radius:10px; margin-bottom:4px; font-size:16px;" />
         <p id="modal-pago-error" style="display:none; color:#c1694a; font-size:12.5px; margin:4px 0 0 0;"></p>
         <button type="button" id="modal-pago-continuar" style="width:100%; margin-top:16px; padding:12px; border:none; border-radius:10px; background:#c1694a; color:#fffaf6; font-weight:700; font-size:15px; cursor:pointer;">Continuar a pagar</button>
-        <p style="font-size:12px; color:#7a6a72; margin:10px 0 0; text-align:center;">Si estás fuera de Colombia, usa <strong>tarjeta de crédito</strong>: muchas débito no permiten pagos internacionales.</p>
+        <button type="button" id="modal-pago-paypal-directo" style="display:block; width:100%; margin-top:12px; padding:11px; border:1.5px solid #e0b43a; border-radius:10px; background:#fff8e6; color:#2d2129; font-weight:700; font-size:14.5px; cursor:pointer;">¿Pagas desde fuera de Colombia? Usa PayPal</button>
+        <p style="font-size:12px; color:#7a6a72; margin:6px 0 0; text-align:center;">En dólares, con tu tarjeta.</p>
       </div>
 
       <div id="modal-pago-fallback" style="display:none;">
         <p style="font-size:14px; color:#2d2129; margin:0;">Se abrió una ventana nueva para pagar con tarjeta.</p>
-        <p style="font-size:14px; color:#2d2129; margin:12px 0 0;"><strong>¿Tu banco rechazó el pago?</strong> Paga en dólares con PayPal. Puedes usar tu tarjeta sin crear cuenta.</p>
+        <p style="font-size:14px; color:#2d2129; margin:12px 0 0;"><strong>¿Tu banco rechazó el pago?</strong> Paga en dólares con PayPal, con tu misma tarjeta.</p>
         <button type="button" id="modal-pago-paypal" style="display:block; width:100%; margin-top:12px; padding:12px; border:none; border-radius:10px; background:#ffc439; color:#2d2129; font-weight:800; font-size:15px; cursor:pointer;">Pagar con PayPal</button>
         <p id="modal-pago-paypal-error" style="display:none; color:#c1694a; font-size:12.5px; margin:8px 0 0;">No pudimos abrir PayPal. Escríbenos por WhatsApp y te ayudamos.</p>
         <p style="font-size:12.5px; color:#7a6a72; margin:14px 0 0; text-align:center;">¿Prefieres ayuda? Escríbenos:</p>
@@ -981,6 +982,9 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
         // referencia a la pestaña) — sin la referencia no se puede redirigir
         // después, y la pestaña se queda en blanco para siempre. Por eso aquí
         // NO se usa noopener (mismo fix que el sitio de Elizabeth, 25-sep-2026).
+        // La página de pago rechazado (gracias.html) usa estos datos para ofrecer PayPal sin volver a pedirlos.
+        try { localStorage.setItem('pago_adri', JSON.stringify({ producto: productoActual, nombre: nombre, telefono: telefono, t: Date.now() })); } catch (e) {}
+
         var pestana = window.open('', '_blank');
 
         pedirLink(ENDPOINT_BOLD, { producto: productoActual, nombre: nombre, telefono: telefono })
@@ -1003,6 +1007,36 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
       var ENDPOINT_PAYPAL = 'https://panel-terapeutas.vercel.app/api/public/paypal-link';
       var btnPaypal = document.getElementById('modal-pago-paypal');
       var errorPaypal = document.getElementById('modal-pago-paypal-error');
+      // PayPal desde el principio, para quien paga con tarjeta de fuera de Colombia (6-dic-2026).
+      var btnPaypalDirecto = document.getElementById('modal-pago-paypal-directo');
+      btnPaypalDirecto.addEventListener('click', function () {
+        var nombre = inputNombre.value.trim();
+        var telefono = inputTelefono.value.trim();
+        if (!nombre || !telefono) {
+          error.textContent = 'Por favor completa tu nombre y WhatsApp.';
+          error.style.display = 'block';
+          return;
+        }
+        error.style.display = 'none';
+        btnPaypalDirecto.disabled = true;
+        btnPaypalDirecto.textContent = 'Abriendo PayPal…';
+        var pestana = window.open('', '_blank');
+        pedirLink(ENDPOINT_PAYPAL, { producto: productoActual, nombre: nombre, telefono: telefono })
+          .then(function (data) {
+            if (!data || !data.url) throw new Error('sin url');
+            if (pestana) { pestana.location = data.url; } else { window.location.href = data.url; }
+          })
+          .catch(function () {
+            if (pestana) { pestana.close(); }
+            error.textContent = 'No pudimos abrir PayPal. Usa «Continuar a pagar» o escríbenos por WhatsApp.';
+            error.style.display = 'block';
+          })
+          .finally(function () {
+            btnPaypalDirecto.disabled = false;
+            btnPaypalDirecto.textContent = '¿Pagas desde fuera de Colombia? Usa PayPal';
+          });
+      });
+
       btnPaypal.addEventListener('click', function () {
         errorPaypal.style.display = 'none';
         btnPaypal.disabled = true;

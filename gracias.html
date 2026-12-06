@@ -91,20 +91,43 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
   <div class="card" id="pago-no-aprobado" style="display:none;">
     <p class="eyebrow">Tu pago no se completó</p>
     <h1>No te preocupes, no se hizo ningún cobro.</h1>
-    <p>Muchas tarjetas <strong>débito</strong>, sobre todo de fuera de Colombia, no permiten pagos internacionales. Intenta de nuevo con una <strong>tarjeta de crédito</strong>, o escríbele a Adriana y te envía otra forma de pago.</p>
-    <a class="wa-btn" href="https://wa.me/573003866079?text=Hola%20Adriana%2C%20intent%C3%A9%20pagar%20mi%20sesi%C3%B3n%20y%20la%20tarjeta%20no%20pas%C3%B3.%20%C2%BFMe%20env%C3%ADas%20otra%20forma%20de%20pago%3F" target="_blank" rel="noopener">Escribir a Adriana por WhatsApp</a>
+    <p>Algunas tarjetas, sobre todo las débito de fuera de Colombia, no aceptan este pago. Puedes hacerlo con PayPal, en dólares y con tu misma tarjeta.</p>
+    <button type="button" id="btn-paypal" style="display:flex; align-items:center; justify-content:center; gap:10px; width:100%; margin-top:14px; padding:16px 20px; border:none; border-radius:999px; background:#ffc439; color:#2d2129; font-family:'Manrope',sans-serif; font-weight:800; font-size:16px; cursor:pointer; box-shadow:0 12px 24px -8px rgba(224,180,58,.5);">Pagar con PayPal</button>
+    <p id="paypal-error" style="display:none; color:#c1694a; font-size:13px; margin:8px 0 0;">No pudimos abrir PayPal. Escríbele a Adriana y te ayuda.</p>
+    <a class="wa-btn" style="background:#fff; color:#1f9a52; border:1.5px solid #1f9a52; box-shadow:none;" href="https://wa.me/573003866079?text=Hola%20Adriana%2C%20intent%C3%A9%20pagar%20mi%20sesi%C3%B3n%20y%20la%20tarjeta%20no%20pas%C3%B3.%20%C2%BFMe%20ayudas%3F" target="_blank" rel="noopener">Prefiero escribirle a Adriana por WhatsApp</a>
     <p class="wa-numero">+57 300 386 6079</p>
   </div>
   <script>
+    // Si Bold devuelve un pago NO aprobado, se ofrece PayPal con el mismo producto (6-dic-2026). El producto sale de
+    // la referencia de Bold (bold-order-id = pub_<producto>_…) o de lo que guardó la ventana de pago (localStorage).
     (function () {
+      var PRODUCTOS = ['adriana_paquete_x3_taller', 'adriana_paquete_x3', 'adriana_individual', 'adriana_union_almas'];
+      var ENDPOINT_PAYPAL = 'https://panel-terapeutas.vercel.app/api/public/paypal-link';
       try {
-        var st = (new URLSearchParams(location.search).get('bold-tx-status') || '').toLowerCase();
-        if (st && st !== 'approved') {
-          var ok = document.querySelector('.card:not(#pago-no-aprobado)');
-          if (ok) ok.style.display = 'none';
-          document.getElementById('pago-no-aprobado').style.display = '';
-          document.title = 'Tu pago no se completó · Adriana Vargas';
-        }
+        var qs = new URLSearchParams(location.search);
+        var st = (qs.get('bold-tx-status') || '').toLowerCase();
+        if (!st || st === 'approved') return;
+        var ok = document.querySelector('.card:not(#pago-no-aprobado)');
+        if (ok) ok.style.display = 'none';
+        document.getElementById('pago-no-aprobado').style.display = '';
+        document.title = 'Tu pago no se completó · Adriana Vargas';
+
+        var guardado = {};
+        try { guardado = JSON.parse(localStorage.getItem('pago_adri') || '{}') || {}; } catch (e) {}
+        var ref = qs.get('bold-order-id') || '';
+        var producto = null;
+        for (var i = 0; i < PRODUCTOS.length; i++) { if (ref.indexOf('pub_' + PRODUCTOS[i] + '_') === 0) { producto = PRODUCTOS[i]; break; } }
+        if (!producto && PRODUCTOS.indexOf(guardado.producto) >= 0) producto = guardado.producto;
+        var btn = document.getElementById('btn-paypal'), err = document.getElementById('paypal-error');
+        if (!producto) { btn.style.display = 'none'; return; }
+        btn.addEventListener('click', function () {
+          err.style.display = 'none'; btn.disabled = true; btn.textContent = 'Abriendo PayPal…';
+          fetch(ENDPOINT_PAYPAL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ producto: producto, nombre: guardado.nombre || 'Sin nombre (página de pago rechazado)', telefono: guardado.telefono || '—' }) })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { if (!d || !d.url) throw new Error('sin url'); window.location.href = d.url; })
+            .catch(function () { err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Pagar con PayPal'; });
+        });
       } catch (e) {}
     })();
   </script>
