@@ -85,50 +85,117 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
     </a>
     <p class="wa-numero">+57 300 386 6079</p>
   </div>
-  <!-- Si Bold devuelve un pago NO aprobado (bold-tx-status distinto de "approved"), se muestra
-       este mensaje en lugar de "Pago confirmado". Sin parámetro, la página queda igual. (25-nov-2026)
-       Dato: 17 de 19 rechazos fueron tarjetas Visa DÉBITO, casi todas de EE. UU. -->
+  <!-- Pago NO aprobado (Bold devuelve bold-tx-status distinto de "approved", o Wompi avisa
+       rechazado/anulado): se muestra este mensaje en lugar de "Pago confirmado" y se ofrece la
+       otra forma de pago con el mismo producto. Sin parámetros, la página queda igual. (9-dic-2026) -->
   <div class="card" id="pago-no-aprobado" style="display:none;">
     <p class="eyebrow">Tu pago no se completó</p>
     <h1>No te preocupes, no se hizo ningún cobro.</h1>
-    <p>Algunas tarjetas, sobre todo las débito de fuera de Colombia, no aceptan este pago. Puedes hacerlo con PayPal, en dólares y con tu misma tarjeta.</p>
-    <button type="button" id="btn-paypal" style="display:flex; align-items:center; justify-content:center; gap:10px; width:100%; margin-top:14px; padding:16px 20px; border:none; border-radius:999px; background:#ffc439; color:#2d2129; font-family:'Manrope',sans-serif; font-weight:800; font-size:16px; cursor:pointer; box-shadow:0 12px 24px -8px rgba(224,180,58,.5);">Pagar con PayPal</button>
-    <p id="paypal-error" style="display:none; color:#c1694a; font-size:13px; margin:8px 0 0;">No pudimos abrir PayPal. Escríbele a Adriana y te ayuda.</p>
+    <p>Algunas tarjetas, sobre todo las débito de fuera de Colombia, no aceptan el primer intento. Prueba la otra opción de pago o escríbele a Adriana y te ayuda.</p>
+    <button type="button" id="pagar-otro" class="wa-btn" style="display:none; width:100%; border:none; cursor:pointer; background:linear-gradient(155deg,#5c2a7c,#481e63); box-shadow:none;">Pagar</button>
+    <p id="pagar-otro-error" style="display:none; color:#c1694a; font-size:13px; margin:8px 0 0;"></p>
     <a class="wa-btn" style="background:#fff; color:#1f9a52; border:1.5px solid #1f9a52; box-shadow:none;" href="https://wa.me/573003866079?text=Hola%20Adriana%2C%20intent%C3%A9%20pagar%20mi%20sesi%C3%B3n%20y%20la%20tarjeta%20no%20pas%C3%B3.%20%C2%BFMe%20ayudas%3F" target="_blank" rel="noopener">Prefiero escribirle a Adriana por WhatsApp</a>
     <p class="wa-numero">+57 300 386 6079</p>
   </div>
   <script>
-    // Si Bold devuelve un pago NO aprobado, se ofrece PayPal con el mismo producto (6-dic-2026). El producto sale de
-    // la referencia de Bold (bold-order-id = pub_<producto>_…) o de lo que guardó la ventana de pago (localStorage).
+    // Mismo proceso que el sitio de Eli (9-dic-2026): Wompi es el pago
+    // principal y Bold la segunda opción («Pagar en dólares»). Al volver de
+    // Wompi se pregunta al panel el estado real del pago; si una pasarela
+    // rechaza, se ofrece la otra con el mismo producto. PayPal ya no se ofrece.
     (function () {
+      var PANEL = 'https://panel-terapeutas.vercel.app/api/public/';
       var PRODUCTOS = ['adriana_paquete_x3_taller', 'adriana_paquete_x3', 'adriana_individual', 'adriana_union_almas'];
-      var ENDPOINT_PAYPAL = 'https://panel-terapeutas.vercel.app/api/public/paypal-link';
-      try {
-        var qs = new URLSearchParams(location.search);
-        var st = (qs.get('bold-tx-status') || '').toLowerCase();
-        if (!st || st === 'approved') return;
-        var ok = document.querySelector('.card:not(#pago-no-aprobado)');
-        if (ok) ok.style.display = 'none';
-        document.getElementById('pago-no-aprobado').style.display = '';
-        document.title = 'Tu pago no se completó · Adriana Vargas';
+      var card = document.querySelector('.card:not(#pago-no-aprobado)');
+      var cardNo = document.getElementById('pago-no-aprobado');
+      var textoOk = card ? card.querySelector('p:not(.eyebrow):not(.wa-titulo):not(.wa-numero)') : null;
+      var q = new URLSearchParams(location.search);
 
-        var guardado = {};
-        try { guardado = JSON.parse(localStorage.getItem('pago_adri') || '{}') || {}; } catch (e) {}
-        var ref = qs.get('bold-order-id') || '';
+      // El producto sale de la referencia de Bold (pub_<producto>_…) o de lo que guardó la ventana de pago.
+      function datosPago() {
+        var g = {};
+        try { g = JSON.parse(localStorage.getItem('pago_adri') || '{}') || {}; } catch (e) {}
+        var ref = q.get('bold-order-id') || '';
         var producto = null;
         for (var i = 0; i < PRODUCTOS.length; i++) { if (ref.indexOf('pub_' + PRODUCTOS[i] + '_') === 0) { producto = PRODUCTOS[i]; break; } }
-        if (!producto && PRODUCTOS.indexOf(guardado.producto) >= 0) producto = guardado.producto;
-        var btn = document.getElementById('btn-paypal'), err = document.getElementById('paypal-error');
-        if (!producto) { btn.style.display = 'none'; return; }
-        btn.addEventListener('click', function () {
-          err.style.display = 'none'; btn.disabled = true; btn.textContent = 'Abriendo PayPal…';
-          fetch(ENDPOINT_PAYPAL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ producto: producto, nombre: guardado.nombre || 'Sin nombre (página de pago rechazado)', telefono: guardado.telefono || '—' }) })
-            .then(function (r) { return r.json(); })
-            .then(function (d) { if (!d || !d.url) throw new Error('sin url'); window.location.href = d.url; })
-            .catch(function () { err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Pagar con PayPal'; });
-        });
+        if (!producto && PRODUCTOS.indexOf(g.producto) >= 0) producto = g.producto;
+        if (!producto) return null;
+        return { producto: producto, nombre: g.nombre || 'Sin nombre (página de pago rechazado)', telefono: g.telefono || '—' };
+      }
+      function mostrarNoAprobado(otraPasarela) {
+        if (card) card.style.display = 'none';
+        cardNo.style.display = '';
+        document.title = 'Tu pago no se completó · Adriana Vargas';
+        ofrecerOtroPago(otraPasarela);
+      }
+      try {
+        var st = (q.get('bold-tx-status') || '').toLowerCase();
+        var pasarela = q.get('pasarela') || '';
+        // Bold devolvió un pago no aprobado: se ofrece Wompi.
+        if (st && st !== 'approved') mostrarNoAprobado('wompi');
+        // Vuelve de Wompi: Wompi agrega ?id=<transacción>; si lo pega con «?»
+        // a la URL, llega dentro de pasarela («wompi?id=…»).
+        if (pasarela.indexOf('wompi') === 0) {
+          var m = pasarela.match(/[?&]id=([^&]+)/);
+          var idTx = q.get('id') || (m ? decodeURIComponent(m[1]) : '');
+          var eyebrow = card.querySelector('.eyebrow'), h1 = card.querySelector('h1');
+          eyebrow.textContent = 'Pago con Wompi';
+          h1.textContent = 'Estamos confirmando tu pago…';
+          if (textoOk) textoOk.textContent = 'Esto tarda unos segundos. No cierres esta página.';
+          var neutro = function () {
+            h1.textContent = '¡Gracias por tu pago!';
+            if (textoOk) textoOk.textContent = 'Si tu pago se aprobó, Wompi te envía el comprobante a tu correo. Escríbele a Adriana para agendar tu sesión. Si no se aprobó, no se hizo ningún cobro.';
+          };
+          // El estado lo guarda el panel cuando Wompi le avisa: se pregunta hasta 8 veces, cada 3 s.
+          var intentos = 0;
+          var preguntar = function () {
+            if (!/^[\w-]{5,80}$/.test(idTx)) return neutro();
+            fetch(PANEL + 'wompi-estado?id=' + encodeURIComponent(idTx), { cache: 'no-store' })
+              .then(function (r) { return r.json(); })
+              .then(function (d) {
+                var e = d && d.estado;
+                if (e === 'aprobado') {
+                  eyebrow.textContent = 'Pago confirmado';
+                  h1.textContent = '¡Gracias! Ya recibimos tu pago.';
+                  if (textoOk) textoOk.textContent = 'Wompi te envía el comprobante a tu correo. El siguiente paso es escribirle directo a Adriana para agendar tu sesión, a tu ritmo.';
+                  return;
+                }
+                if (e === 'rechazado' || e === 'anulado') return mostrarNoAprobado('bold');
+                if (++intentos < 8) return setTimeout(preguntar, 3000);
+                neutro();
+              })
+              .catch(function () { if (++intentos < 8) setTimeout(preguntar, 3000); else neutro(); });
+          };
+          preguntar();
+        }
       } catch (e) {}
+
+      // Otra forma de pagar el mismo producto: Wompi si falló Bold, y Bold
+      // (cobra directo en dólares) si falló Wompi.
+      function ofrecerOtroPago(cual) {
+        var datos = datosPago();
+        if (!datos) return;
+        var btn = document.getElementById('pagar-otro');
+        var err = document.getElementById('pagar-otro-error');
+        var etiqueta = cual === 'bold' ? 'Pagar en dólares' : 'Pagar con tarjeta (Wompi)';
+        btn.textContent = etiqueta;
+        btn.style.display = '';
+        btn.addEventListener('click', function () {
+          btn.disabled = true;
+          btn.textContent = 'Preparando tu pago…';
+          err.style.display = 'none';
+          fetch(PANEL + (cual === 'bold' ? 'bold-link' : 'wompi-link'), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos),
+          }).then(function (r) { return r.json(); }).then(function (d) {
+            if (!d || !d.url) throw new Error('sin url');
+            window.location.href = d.url;
+          }).catch(function () {
+            btn.disabled = false;
+            btn.textContent = etiqueta;
+            err.textContent = 'No pudimos abrir el pago. Escríbele a Adriana por WhatsApp y te envía el link.';
+            err.style.display = '';
+          });
+        });
+      }
     })();
   </script>
 </body>

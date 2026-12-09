@@ -101,13 +101,6 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
     text-decoration: none; box-shadow: 0 10px 20px -8px rgba(156,79,54,0.5);
     transition: transform 0.2s;
   }
-  .btn-paypal-card {
-    display: flex; align-items: center; justify-content: center; width: 100%; box-sizing: border-box;
-    margin-top: 10px; background: #ffc439; color: #2d2129; font-weight: 800; font-size: 14.5px;
-    padding: 13px 20px; border-radius: 999px; text-decoration: none; cursor: pointer; transition: transform 0.2s;
-  }
-  .btn-paypal-card:hover { transform: translateY(-2px); }
-  .btn-paypal-nota { font-size: 12px; color: #7a6a72; text-align: center; margin: 6px 0 0; }
   .btn-pkg:hover { transform: translateY(-2px); }
   .incluye { text-align: left; margin: 22px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--text); }
   .incluye li { display: flex; gap: 8px; margin-bottom: 8px; }
@@ -147,8 +140,6 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           </div>
           <p class="precio-nota">Válido 48 horas — solo por haber asistido hoy</p>
           <a class="btn-pkg" href="https://wa.me/573003866079?text=Hola%2C%20asist%C3%AD%20al%20taller%20y%20quiero%20tomar%20el%20paquete%20de%203%20sesiones%20con%20el%20precio%20exclusivo%2C%20por%20favor" data-producto-bold="adriana_paquete_x3_taller" data-producto-label="Paquete de 3 sesiones (exclusivo taller) — $153 USD" target="_blank" rel="noopener">Quiero mi paquete exclusivo</a>
-          <a class="btn-paypal-card" href="#" data-producto-bold="adriana_paquete_x3_taller" data-producto-label="Paquete de 3 sesiones (exclusivo taller) — $153 USD" data-modo="paypal">Pagar con PayPal</a>
-          <p class="btn-paypal-nota">En dólares, con tu tarjeta o tu cuenta PayPal.</p>
           <ul class="incluye">
             <li>3 sesiones individuales con Adriana</li>
             <li>Proceso continuo, no solo una sesión suelta</li>
@@ -182,15 +173,12 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
         <input id="modal-pago-telefono" type="tel" placeholder="+57 300 1234567" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #ecdfd8; border-radius:10px; margin-bottom:4px; font-size:16px;" />
         <p id="modal-pago-error" style="display:none; color:#c1694a; font-size:12.5px; margin:4px 0 0 0;"></p>
         <button type="button" id="modal-pago-continuar" style="width:100%; margin-top:16px; padding:12px; border:none; border-radius:10px; background:#c1694a; color:#fffaf6; font-weight:700; font-size:15px; cursor:pointer;">Continuar a pagar</button>
-        <button type="button" id="modal-pago-paypal-directo" style="display:block; width:100%; margin-top:12px; padding:11px; border:1.5px solid #e0b43a; border-radius:10px; background:#fff8e6; color:#2d2129; font-weight:700; font-size:14.5px; cursor:pointer;">¿Pagas desde fuera de Colombia? Usa PayPal</button>
-        <p style="font-size:12px; color:#7a6a72; margin:6px 0 0; text-align:center;">En dólares, con tu tarjeta.</p>
       </div>
 
       <div id="modal-pago-fallback" style="display:none;">
-        <p style="font-size:14px; color:#2d2129; margin:0;">Se abrió una ventana nueva para pagar con tarjeta.</p>
-        <p style="font-size:14px; color:#2d2129; margin:12px 0 0;"><strong>¿Tu banco rechazó el pago?</strong> Paga en dólares con PayPal, con tu misma tarjeta.</p>
-        <button type="button" id="modal-pago-paypal" style="display:block; width:100%; margin-top:12px; padding:12px; border:none; border-radius:10px; background:#ffc439; color:#2d2129; font-weight:800; font-size:15px; cursor:pointer;">Pagar con PayPal</button>
-        <p id="modal-pago-paypal-error" style="display:none; color:#c1694a; font-size:12.5px; margin:8px 0 0;">No pudimos abrir PayPal. Escríbenos por WhatsApp y te ayudamos.</p>
+        <p style="font-size:14px; color:#2d2129; margin:0;">Se abrió una ventana nueva para pagar con Wompi. Verás el valor en pesos colombianos: toca la <strong>flechita junto al monto</strong> para verlo en dólares.</p>
+        <p style="font-size:14px; color:#2d2129; margin:14px 0 0;">¿Tu tarjeta no pasó? Prueba esta otra opción, que cobra directo en dólares:</p>
+        <button type="button" id="modal-pago-bold" style="display:block; width:100%; margin-top:10px; padding:12px; border:none; border-radius:10px; background:#481e63; color:#fff; font-weight:700; font-size:15px; font-family:inherit; cursor:pointer;">Pagar en dólares</button>
         <p style="font-size:12.5px; color:#7a6a72; margin:14px 0 0; text-align:center;">¿Prefieres ayuda? Escríbenos:</p>
         <a href="https://wa.me/573003866079?text=Hola%20Adriana%2C%20mi%20banco%20rechaz%C3%B3%20el%20pago%2C%20%C2%BFme%20ayudas%3F" target="_blank" rel="noopener" style="display:block; text-align:center; width:100%; box-sizing:border-box; margin-top:14px; padding:12px; border:1px solid #481e63; border-radius:10px; background:#fff; color:#481e63; font-weight:700; font-size:15px; text-decoration:none;">Escribir por WhatsApp</a>
       </div>
@@ -198,10 +186,33 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
   </div>
 
   <script>
-    // Mismo patron de carrito que index.html: link de Bold de un solo uso,
-    // pedido nombre+telefono antes de abrir el pago (23-sep-2026).
+    // Carrito (9-dic-2026, mismo proceso que el sitio de Eli): los links de
+    // pago son de un solo uso, así que cada clic pide uno nuevo a
+    // panel-terapeutas. Antes de pagar se piden nombre y WhatsApp, para tener
+    // el contacto pase lo que pase. El pago principal es Wompi (cuenta de
+    // Adriana, cobra en COP con la TRM del día y muestra el valor en USD) y
+    // Bold queda de segunda opción («Pagar en dólares»). Si Wompi no
+    // responde, se cae a Bold. PayPal ya no se ofrece.
     (function () {
       var ENDPOINT_BOLD = 'https://panel-terapeutas.vercel.app/api/public/bold-link';
+      var ENDPOINT_WOMPI = 'https://panel-terapeutas.vercel.app/api/public/wompi-link';
+
+      // Valor real de cada producto, para mandarle el monto correcto a Meta.
+      var VALOR_PRODUCTO = {
+        adriana_individual: { value: 61, currency: 'USD' },
+        adriana_paquete_x3: { value: 183, currency: 'USD' },
+        adriana_union_almas: { value: 280, currency: 'USD' },
+        adriana_paquete_x3_taller: { value: 153, currency: 'USD' },
+      };
+
+      function leerCookie(nombre) {
+        var match = document.cookie.match(new RegExp('(^| )' + nombre + '=([^;]+)'));
+        return match ? match[2] : null;
+      }
+
+      function generarEventId() {
+        return 'evt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+      }
 
       var modal = document.getElementById('modal-pago');
       var itemResumen = document.getElementById('modal-pago-item');
@@ -225,12 +236,18 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
         btnContinuar.textContent = 'Continuar a pagar';
       }
 
+      // Máximo 10 s por pasarela: si el servidor no contesta, se pasa a la
+      // siguiente opción en vez de dejar la pestaña de pago en blanco.
       function pedirLink(endpoint, datos) {
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var reloj = ctrl ? setTimeout(function () { ctrl.abort(); }, 10000) : null;
         return fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(datos),
-        }).then(function (res) { return res.json(); });
+          signal: ctrl ? ctrl.signal : undefined,
+        }).then(function (res) { return res.json(); })
+          .finally(function () { if (reloj) clearTimeout(reloj); });
       }
 
       document.querySelectorAll('[data-producto-bold]').forEach(function (btn) {
@@ -239,23 +256,9 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           productoActual = btn.getAttribute('data-producto-bold');
           hrefRespaldo = btn.getAttribute('href');
           itemResumen.textContent = btn.getAttribute('data-producto-label') || '';
-          ponerModo(btn.getAttribute('data-modo') === 'paypal');
           modal.style.display = 'flex';
         });
       });
-
-      // Botón «Pagar con PayPal» de la tarjeta de precio (6-dic-2026): la ventanita
-      // pide nombre y WhatsApp y solo muestra PayPal, en amarillo.
-      var ESTILO_DIRECTO = btnPaypalDirectoEl().getAttribute('style');
-      var TEXTO_DIRECTO = '¿Pagas desde fuera de Colombia? Usa PayPal';
-      function btnPaypalDirectoEl() { return document.getElementById('modal-pago-paypal-directo'); }
-      function ponerModo(paypal) {
-        var b = btnPaypalDirectoEl();
-        btnContinuar.style.display = paypal ? 'none' : '';
-        b.setAttribute('style', paypal ? 'display:block; width:100%; margin-top:16px; padding:12px; border:none; border-radius:10px; background:#ffc439; color:#2d2129; font-weight:800; font-size:15px; font-family:inherit; cursor:pointer;' : ESTILO_DIRECTO);
-        TEXTO_DIRECTO = paypal ? 'Continuar a PayPal' : '¿Pagas desde fuera de Colombia? Usa PayPal';
-        b.textContent = TEXTO_DIRECTO;
-      }
 
       btnCerrar.addEventListener('click', cerrarModal);
       modal.addEventListener('click', function (ev) { if (ev.target === modal) cerrarModal(); });
@@ -271,13 +274,34 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
         error.style.display = 'none';
         btnContinuar.disabled = true;
         btnContinuar.textContent = 'Preparando tu pago…';
-
-        // La página de pago rechazado (gracias.html) usa estos datos para ofrecer PayPal sin volver a pedirlos.
+        // La página de gracias usa estos datos para ofrecer la otra opción de pago sin volver a pedirlos.
         try { localStorage.setItem('pago_adri', JSON.stringify({ producto: productoActual, nombre: nombre, telefono: telefono, t: Date.now() })); } catch (e) {}
 
+        // La pestaña se abre YA (en el mismo clic) y se redirige cuando llega
+        // el link: en el celular, un window.open() después de esperar se
+        // bloquea. Sin 'noopener', porque con él se pierde la referencia a la
+        // pestaña y se queda en blanco.
         var pestana = window.open('', '_blank');
 
-        pedirLink(ENDPOINT_BOLD, { producto: productoActual, nombre: nombre, telefono: telefono })
+        var eventId = generarEventId();
+        var infoProducto = VALOR_PRODUCTO[productoActual];
+        if (typeof fbq === 'function') {
+          fbq('track', 'InitiateCheckout', {
+            value: infoProducto ? infoProducto.value : undefined,
+            currency: infoProducto ? infoProducto.currency : undefined,
+            content_name: productoActual,
+          }, { eventID: eventId });
+        }
+
+        var datosPago = {
+          producto: productoActual, nombre: nombre, telefono: telefono,
+          fbp: leerCookie('_fbp'), fbc: leerCookie('_fbc'), eventId: eventId,
+        };
+        pedirLink(ENDPOINT_WOMPI, datosPago)
+          .then(function (data) {
+            if (data && data.url) return data;
+            return pedirLink(ENDPOINT_BOLD, datosPago);
+          }, function () { return pedirLink(ENDPOINT_BOLD, datosPago); })
           .then(function (data) {
             var url = (data && data.url) ? data.url : hrefRespaldo;
             if (pestana) { pestana.location = url; } else { window.location.href = url; }
@@ -291,59 +315,23 @@ src="https://www.facebook.com/tr?id=1413907460325740&ev=PageView&noscript=1"
           });
       });
 
-      // Respaldo: si Bold rechaza la tarjeta, PayPal cobra en dólares en la
-      // cuenta de Adriana (panel-terapeutas /api/public/paypal-link, 6-dic-2026).
-      // Mismo truco de la pestaña abierta en el clic para que el celular no la bloquee.
-      var ENDPOINT_PAYPAL = 'https://panel-terapeutas.vercel.app/api/public/paypal-link';
-      var btnPaypal = document.getElementById('modal-pago-paypal');
-      var errorPaypal = document.getElementById('modal-pago-paypal-error');
-      // PayPal desde el principio, para quien paga con tarjeta de fuera de Colombia (6-dic-2026).
-      var btnPaypalDirecto = document.getElementById('modal-pago-paypal-directo');
-      btnPaypalDirecto.addEventListener('click', function () {
-        var nombre = inputNombre.value.trim();
-        var telefono = inputTelefono.value.trim();
-        if (!nombre || !telefono) {
-          error.textContent = 'Por favor completa tu nombre y WhatsApp.';
-          error.style.display = 'block';
-          return;
-        }
-        error.style.display = 'none';
-        btnPaypalDirecto.disabled = true;
-        btnPaypalDirecto.textContent = 'Abriendo PayPal…';
-        var pestana = window.open('', '_blank');
-        pedirLink(ENDPOINT_PAYPAL, { producto: productoActual, nombre: nombre, telefono: telefono })
+      // Segunda opción: Bold, en dólares.
+      var btnBold = document.getElementById('modal-pago-bold');
+      btnBold.addEventListener('click', function () {
+        btnBold.disabled = true;
+        btnBold.textContent = 'Preparando tu pago…';
+        var pestana = window.open('', '_blank'); // en el mismo clic, para que el celular no la bloquee
+        pedirLink(ENDPOINT_BOLD, { producto: productoActual, nombre: inputNombre.value.trim(), telefono: inputTelefono.value.trim() })
           .then(function (data) {
-            if (!data || !data.url) throw new Error('sin url');
-            if (pestana) { pestana.location = data.url; } else { window.location.href = data.url; }
+            var url = (data && data.url) ? data.url : hrefRespaldo;
+            if (pestana) { pestana.location = url; } else { window.location.href = url; }
           })
           .catch(function () {
-            if (pestana) { pestana.close(); }
-            error.textContent = 'No pudimos abrir PayPal. Usa «Continuar a pagar» o escríbenos por WhatsApp.';
-            error.style.display = 'block';
+            if (pestana) { pestana.location = hrefRespaldo; } else { window.location.href = hrefRespaldo; }
           })
           .finally(function () {
-            btnPaypalDirecto.disabled = false;
-            btnPaypalDirecto.textContent = TEXTO_DIRECTO;
-          });
-      });
-
-      btnPaypal.addEventListener('click', function () {
-        errorPaypal.style.display = 'none';
-        btnPaypal.disabled = true;
-        btnPaypal.textContent = 'Abriendo PayPal…';
-        var pestana = window.open('', '_blank');
-        pedirLink(ENDPOINT_PAYPAL, { producto: productoActual, nombre: inputNombre.value.trim(), telefono: inputTelefono.value.trim() })
-          .then(function (data) {
-            if (!data || !data.url) throw new Error('sin url');
-            if (pestana) { pestana.location = data.url; } else { window.location.href = data.url; }
-          })
-          .catch(function () {
-            if (pestana) { pestana.close(); }
-            errorPaypal.style.display = 'block';
-          })
-          .finally(function () {
-            btnPaypal.disabled = false;
-            btnPaypal.textContent = 'Pagar con PayPal';
+            btnBold.disabled = false;
+            btnBold.textContent = 'Pagar en dólares';
           });
       });
     })();
